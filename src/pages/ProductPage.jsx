@@ -1,18 +1,93 @@
 
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { products } from "../data/products";
+import { getProductById } from "../api/productsApi";
 
 function ProductPage() {
   const { productId } = useParams();
-  const product = products.find(
-    (item) => item.id === Number(productId)
-  );
+
+  const [product, setProduct] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProduct() {
+      try {
+        setIsLoading(true);
+        setError("");
+        setProduct(null);
+
+        const loadedProduct = await getProductById(productId, {
+          signal: controller.signal
+        });
+
+        setProduct(loadedProduct);
+      } catch (err) {
+        if (err.name === "AbortError") {
+          return;
+        }
+
+        setError(err.message || "Не удалось загрузить товар.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadProduct();
+
+    return () => {
+      controller.abort();
+    };
+  }, [productId, reloadKey]);
+
+  const handleRetry = () => {
+    setReloadKey((previousKey) => previousKey + 1);
+  };
+
+  if (isLoading) {
+    return (
+      <main className="main product-page">
+        <div className="status-message">
+          Загрузка товара...
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="main product-page">
+        <div className="status-message status-message--error">
+          <h1>Не удалось загрузить товар</h1>
+          <p>{error}</p>
+
+          <button
+            type="button"
+            className="button"
+            onClick={handleRetry}
+          >
+            Попробовать снова
+          </button>
+
+          <Link to="/catalog" className="page-link">
+            Вернуться в каталог
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   if (!product) {
     return (
       <main className="main product-page">
         <h1>Товар не найден</h1>
         <p>К сожалению, такого товара нет в каталоге.</p>
+
         <Link to="/catalog" className="page-link">
           Вернуться в каталог
         </Link>

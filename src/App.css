@@ -1524,3 +1524,43 @@
     font-size: 13px;
   }
 }
+
+.status-message {
+  margin-top: 24px;
+  padding: 24px;
+  color: #e8e4dc;
+  background: #1b1b1b;
+  border: 1px solid #3a3428;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+.status-message--error {
+  color: #f0c4bd;
+  background: #241a19;
+  border-color: #70443d;
+}
+
+.status-message p {
+  margin: 0 0 16px;
+}
+
+.status-message button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  color: #171717;
+  background: #c5a46d;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.status-message button:hover {
+  background: #dfbd7b;
+  transform: translateY(-2px);
+}
