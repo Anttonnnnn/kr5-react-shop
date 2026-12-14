@@ -1,9 +1,10 @@
-
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function ProductCard({ product, onAddToCart }) {
   const [isAdded, setIsAdded] = useState(false);
   const timeoutRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     return () => {
@@ -11,7 +12,9 @@ function ProductCard({ product, onAddToCart }) {
     };
   }, []);
 
-  function handleAdd() {
+  function handleAdd(event) {
+    event.stopPropagation();
+
     onAddToCart(product);
     setIsAdded(true);
 
@@ -22,8 +25,29 @@ function ProductCard({ product, onAddToCart }) {
     }, 1200);
   }
 
+  function handleCardClick() {
+    navigate(`/catalog/${product.id}`);
+  }
+
+  function handleCardKeyDown(event) {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleCardClick();
+    }
+  }
+
   return (
-    <article className="product-card">
+    <article
+      className="product-card"
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      role="link"
+      tabIndex={0}
+    >
       <img
         className="product-card__image"
         src={product.image}
