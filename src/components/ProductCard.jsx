@@ -1,4 +1,27 @@
+
+import { useEffect, useRef, useState } from "react";
+
 function ProductCard({ product, onAddToCart }) {
+  const [isAdded, setIsAdded] = useState(false);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  function handleAdd() {
+    onAddToCart(product);
+    setIsAdded(true);
+
+    clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      setIsAdded(false);
+    }, 1200);
+  }
+
   return (
     <article className="product-card">
       <img
@@ -25,12 +48,18 @@ function ProductCard({ product, onAddToCart }) {
         </div>
 
         <button
-          className="product-card__button"
+          className={`product-card__button ${
+            isAdded ? "product-card__button--added" : ""
+          }`}
           type="button"
           disabled={!product.inStock}
-          onClick={() => onAddToCart(product)}
+          onClick={handleAdd}
         >
-          {product.inStock ? "Добавить в корзину" : "Нет в наличии"}
+          {!product.inStock
+            ? "Нет в наличии"
+            : isAdded
+              ? "Добавлено ✓"
+              : "Добавить в корзину"}
         </button>
       </div>
     </article>

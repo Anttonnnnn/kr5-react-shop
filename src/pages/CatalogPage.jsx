@@ -1,25 +1,15 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import CatalogControls from "../components/CatalogControls";
 import ProductList from "../components/ProductList";
 import { products } from "../data/products";
 import { getPreparedProducts } from "../utils/productUtils";
 
-const STORAGE_KEY = "kr5-react-shop-added-count";
-
-function CatalogPage() {
+function CatalogPage({ onAddToCart, cartCount }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortType, setSortType] = useState("default");
-
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(STORAGE_KEY);
-    return Number(savedCount) || 0;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
 
   const visibleProducts = getPreparedProducts(
     products,
@@ -27,11 +17,6 @@ function CatalogPage() {
     selectedCategory,
     sortType
   );
-
-  function handleAddToCart(product) {
-    console.log("Товар добавлен:", product.title);
-    setAddedCount((prevCount) => prevCount + 1);
-  }
 
   return (
     <main className="main catalog-page">
@@ -44,7 +29,7 @@ function CatalogPage() {
           </span>
 
           <span>
-            Добавлено в корзину: <strong>{addedCount}</strong>
+            Добавлено в корзину: <strong>{cartCount}</strong>
           </span>
         </div>
       </div>
@@ -60,8 +45,22 @@ function CatalogPage() {
 
       <ProductList
         products={visibleProducts}
-        onAddToCart={handleAddToCart}
+        onAddToCart={onAddToCart}
       />
+
+      {cartCount > 0 && (
+        <Link to="/cart" className="floating-cart">
+          <span className="floating-cart__icon">🛒</span>
+
+          <span className="floating-cart__text">
+            Перейти в корзину
+          </span>
+
+          <span className="floating-cart__count">
+            {cartCount}
+          </span>
+        </Link>
+      )}
     </main>
   );
 }
