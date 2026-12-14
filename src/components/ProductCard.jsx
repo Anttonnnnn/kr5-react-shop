@@ -1,5 +1,4 @@
-
-function ProductCard({ product }) {
+function ProductCard({ product, onAddToCart }) {
   return (
     <article className="product-card">
       <img
@@ -24,6 +23,15 @@ function ProductCard({ product }) {
         <div className="product-card__price">
           {product.price.toLocaleString("ru-RU")} ₽
         </div>
+
+        <button
+          className="product-card__button"
+          type="button"
+          disabled={!product.inStock}
+          onClick={() => onAddToCart(product)}
+        >
+          {product.inStock ? "Добавить в корзину" : "Нет в наличии"}
+        </button>
       </div>
     </article>
   );
