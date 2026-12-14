@@ -1,14 +1,25 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import CatalogControls from "../components/CatalogControls";
 import ProductList from "../components/ProductList";
 import { products } from "../data/products";
 import { getPreparedProducts } from "../utils/productUtils";
 
+const STORAGE_KEY = "kr5-react-shop-added-count";
+
 function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortType, setSortType] = useState("default");
-  const [addedCount, setAddedCount] = useState(0);
+
+  const [addedCount, setAddedCount] = useState(() => {
+    const savedCount = localStorage.getItem(STORAGE_KEY);
+    return Number(savedCount) || 0;
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(addedCount));
+  }, [addedCount]);
 
   const visibleProducts = getPreparedProducts(
     products,
