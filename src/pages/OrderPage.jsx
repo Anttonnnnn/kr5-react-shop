@@ -1,21 +1,23 @@
 
-import { useEffect, useState } from 'react';
-import FormField from '../components/FormField';
-import { validateOrderForm } from '../utils/formValidation';
+import { useEffect, useState } from "react";
+import Alert from "@mui/material/Alert";
+import FormField from "../components/FormField";
+import { validateOrderForm } from "../utils/formValidation";
 
-const STORAGE_KEY = 'kr5-react-shop-order-draft';
+const STORAGE_KEY = "kr5-react-shop-order-draft";
 
 const initialFormData = {
-  name: '',
-  email: '',
-  phone: '',
-  comment: ''
+  name: "",
+  email: "",
+  phone: "",
+  comment: ""
 };
 
 function OrderPage() {
   const [formData, setFormData] = useState(initialFormData);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formMessage, setFormMessage] = useState('');
+  const [formMessage, setFormMessage] = useState("");
+  const [formMessageSeverity, setFormMessageSeverity] = useState("info");
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
 
   const errors = validateOrderForm(formData);
@@ -46,7 +48,7 @@ function OrderPage() {
     }
 
     const hasData = Object.values(formData).some(
-      (value) => value.trim() !== ''
+      (value) => value.trim() !== ""
     );
 
     if (hasData) {
@@ -64,7 +66,7 @@ function OrderPage() {
       [name]: value
     }));
 
-    setFormMessage('');
+    setFormMessage("");
   }
 
   function handleSubmit(event) {
@@ -72,12 +74,14 @@ function OrderPage() {
     setIsSubmitted(true);
 
     if (!isFormValid) {
-      setFormMessage('Проверьте поля формы.');
+      setFormMessageSeverity("error");
+      setFormMessage("Проверьте поля формы.");
       return;
     }
 
     console.table(formData);
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
+    setFormMessageSeverity("success");
+    setFormMessage("Заявка подготовлена. Данные выведены в консоль.");
     localStorage.removeItem(STORAGE_KEY);
     setFormData(initialFormData);
     setIsSubmitted(false);
@@ -86,7 +90,8 @@ function OrderPage() {
   function handleClearDraft() {
     setFormData(initialFormData);
     setIsSubmitted(false);
-    setFormMessage('');
+    setFormMessage("");
+    setFormMessageSeverity("info");
     localStorage.removeItem(STORAGE_KEY);
   }
 
@@ -99,7 +104,7 @@ function OrderPage() {
           label="Имя"
           name="name"
           value={formData.name}
-          error={isSubmitted ? errors.name : ''}
+          error={isSubmitted ? errors.name : ""}
           onChange={handleFieldChange}
           placeholder="Введите ваше имя"
         />
@@ -109,7 +114,7 @@ function OrderPage() {
           name="email"
           type="email"
           value={formData.email}
-          error={isSubmitted ? errors.email : ''}
+          error={isSubmitted ? errors.email : ""}
           onChange={handleFieldChange}
           placeholder="Введите e-mail"
         />
@@ -119,7 +124,7 @@ function OrderPage() {
           name="phone"
           type="tel"
           value={formData.phone}
-          error={isSubmitted ? errors.phone : ''}
+          error={isSubmitted ? errors.phone : ""}
           onChange={handleFieldChange}
           placeholder="Введите номер телефона"
         />
@@ -128,7 +133,7 @@ function OrderPage() {
           label="Комментарий"
           name="comment"
           value={formData.comment}
-          error={isSubmitted ? errors.comment : ''}
+          error={isSubmitted ? errors.comment : ""}
           onChange={handleFieldChange}
           placeholder="Дополнительная информация"
           as="textarea"
@@ -149,9 +154,32 @@ function OrderPage() {
         </div>
 
         {formMessage && (
-          <p className="order-form__message">
+          <Alert
+            severity={formMessageSeverity}
+            variant="outlined"
+            className="order-form__message"
+            sx={{
+              "& .MuiAlert-message": {
+                color:
+                  formMessageSeverity === "success"
+                    ? "#168a35"
+                    : "inherit",
+                fontWeight:
+                  formMessageSeverity === "success" ? 600 : 400
+              },
+              "& .MuiAlert-icon": {
+                color:
+                  formMessageSeverity === "success"
+                    ? "#168a35"
+                    : "inherit"
+              },
+              "&.MuiAlert-outlinedSuccess": {
+                borderColor: "#168a35"
+              }
+            }}
+          >
             {formMessage}
-          </p>
+          </Alert>
         )}
       </form>
     </section>
